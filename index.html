@@ -8,16 +8,18 @@
 
 <style>
 :root {
-  --bg:#f5f7fb;
+  --bg:#f5f5f3;
   --surface:#fff;
-  --line:#e5eaf1;
-  --text:#172033;
-  --muted:#697586;
-  --brand:#635bff;
-  --brand-soft:#efefff;
-  --green:#12805c;
+  --line:#e7e4df;
+  --text:#211d1b;
+  --muted:#8a857f;
+  --brand:#b02328;
+  --brand-dark:#8f1b20;
+  --brand-soft:#fbeeee;
+  --green:#1e7d46;
   --red:#c0392b;
-  --shadow:0 8px 28px rgba(25,35,55,.06);
+  --shadow:0 4px 18px rgba(40,30,25,.05);
+  color-scheme: light;
 }
 *{box-sizing:border-box}
 body{
@@ -40,9 +42,9 @@ button:disabled{opacity:.55;cursor:not-allowed}
   padding:10px 14px;color:var(--text);font-weight:600;
   display:inline-flex;align-items:center;gap:7px
 }
-.btn:hover{background:#f8f9fc;border-color:#cbd3df}
+.btn:hover{background:#faf8f6;border-color:#d8d2cb}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:white}
-.btn.primary:hover{background:#5149e8}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
 .btn.small{padding:7px 10px;font-size:12px}
 .btn.complete{background:#e6f7ef;border-color:#9bd8bf;color:#08764e}
 .btn.undo{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
@@ -53,6 +55,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 }
 .stat .label{font-size:12px;color:var(--muted);font-weight:600}
 .stat .value{font-size:25px;font-weight:750;margin-top:4px}
+.stat .value.green{color:var(--green)}
+.stat .value.red{color:var(--red)}
 .stat .hint{font-size:11px;color:var(--muted);margin-top:2px}
 .panel{
   background:var(--surface);border:1px solid var(--line);
@@ -92,18 +96,18 @@ select{
   background:white;transition:.15s;cursor:pointer;min-width:0
 }
 .folder:hover{
-  border-color:#b8b5ff;box-shadow:0 7px 20px rgba(60,55,150,.08);
+  border-color:#dfa3a6;box-shadow:0 7px 20px rgba(140,30,35,.08);
   transform:translateY(-1px)
 }
 .folder-top{display:flex;justify-content:space-between;align-items:center}
 .folder-icon{font-size:28px}
 .folder-count{
-  background:#f1f3f8;border-radius:20px;padding:4px 8px;
+  background:#f3f1ee;border-radius:20px;padding:4px 8px;
   color:var(--muted);font-size:11px;font-weight:700
 }
-.folder-done{color:#15803d;font-size:12px;font-weight:800}
-.folder-progress{color:var(--muted);font-size:12px;font-weight:700}
-.folder-completed{border-color:#86c99b;background:#f5fff7}
+.folder-done{color:var(--green);font-size:12px;font-weight:800}
+.folder-progress{color:var(--red);font-size:12px;font-weight:700}
+.folder-completed{border-color:#9fd0ae;background:#f4faf5}
 .folder-name{font-size:16px;font-weight:700;margin:12px 0 3px;overflow-wrap:anywhere}
 .folder-sub{font-size:12px;color:var(--muted)}
 .folder-foot{
@@ -117,15 +121,35 @@ select{
   border:1px solid var(--line);border-radius:13px;overflow:hidden;
   background:white;display:flex;flex-direction:column;min-width:0;position:relative
 }
-.thumb{aspect-ratio:1/1;background:#f0f2f6;position:relative;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.thumb{aspect-ratio:1/1;background:#f1efec;position:relative;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.post.selected{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft),0 10px 24px rgba(140,30,35,.14)}
+.select-badge{
+  position:absolute;top:10px;left:10px;z-index:3;min-width:38px;height:38px;
+  border-radius:999px;border:2px solid #fff;background:rgba(33,29,27,.72);color:#fff;
+  font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0 10px;box-shadow:0 4px 14px rgba(0,0,0,.25)
+}
+.select-badge.on{background:var(--brand)}
+.select-hint{
+  position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(255,255,255,.94);
+  color:var(--text);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:700;
+  box-shadow:0 3px 10px rgba(0,0,0,.14);pointer-events:none
+}
+.post.selected .select-hint{background:var(--brand);color:#fff}
+.post-desc{
+  font-size:12px;color:#47536a;display:-webkit-box;-webkit-line-clamp:3;
+  -webkit-box-orient:vertical;overflow:hidden;background:#f8f6f4;
+  border:1px solid var(--line);border-radius:8px;padding:8px 9px
+}
+.post-desc-label{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:2px}
 .thumb .broken{
   height:100%;display:grid;place-items:center;
   color:var(--muted);padding:20px;text-align:center
 }
 .bulkbar{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:11px 20px;background:#fafaff;border-bottom:1px solid var(--line)
+  padding:11px 20px;background:#fbf6f5;border-bottom:1px solid var(--line)
 }
 .bulkbar .note{font-size:12px;color:var(--muted);margin-right:auto}
 .post-body{padding:13px;display:flex;flex-direction:column;gap:9px;flex:1}
@@ -137,15 +161,17 @@ select{
   -webkit-line-clamp:3;-webkit-box-orient:vertical;
   overflow:hidden;min-height:48px
 }
-.post-actions{display:flex;gap:7px;margin-top:auto}
-.post-actions .btn{flex:1;justify-content:center;padding:8px 7px;font-size:12px}
+.post-actions{display:flex;gap:7px;margin-top:auto;flex-wrap:wrap}
+.post-actions .btn{flex:1 1 30%;justify-content:center;padding:9px 7px;font-size:12px;min-height:38px}
+.btn.danger{background:#fff1f0;border-color:#f0a49c;color:#b42318;font-weight:700}
+.btn.danger:hover{background:#ffe4e0;border-color:#e57364}
 .empty{padding:55px 20px;text-align:center;color:var(--muted)}
 .empty .emoji{font-size:35px;margin-bottom:8px}
 .empty h3{color:var(--text);margin:4px 0}
 .empty p{margin:5px 0}
 .notice{padding:12px 15px;margin:15px 20px 0;border-radius:10px;font-size:13px}
 .notice.error{background:#fff1f0;color:#9f2d25;border:1px solid #ffd2ce}
-.notice.info{background:#f0f5ff;color:#31518c;border:1px solid #d7e4ff}
+.notice.info{background:#faf3f2;color:#8c3b38;border:1px solid #eed9d6}
 .notice.success{background:#effcf5;color:#08764e;border:1px solid #b7ebcd}
 .hidden{display:none!important}
 .crumb{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
@@ -177,12 +203,17 @@ select{
   text-transform:uppercase;margin:16px 0 5px
 }
 .detail-text{
-  white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8fb;
+  white-space:pre-wrap;overflow-wrap:anywhere;background:#f8f6f4;
   border:1px solid var(--line);border-radius:9px;padding:11px;font-size:13px
+}
+.copy-textarea{
+  width:100%;min-height:110px;resize:vertical;background:#f8f6f4;
+  border:1px solid var(--line);border-radius:9px;padding:11px;
+  font-size:13px;color:var(--text)
 }
 .toast{
   position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
-  background:#172033;color:#fff;padding:11px 16px;
+  background:#26211f;color:#fff;padding:11px 16px;
   border-radius:10px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s
 }
 .toast.show{opacity:1}
@@ -240,12 +271,12 @@ select{
   </div>
   <div class="stat">
     <div class="label">TODAY'S IMAGES</div>
-    <div class="value" id="todayStat">—</div>
+    <div class="value green" id="todayStat">—</div>
     <div class="hint">Created today</div>
   </div>
   <div class="stat">
     <div class="label">MISSING TITLES</div>
-    <div class="value" id="missingStat">—</div>
+    <div class="value red" id="missingStat">—</div>
     <div class="hint">Images needing title review</div>
   </div>
 </section>
@@ -270,8 +301,8 @@ select{
     </div>
 
     <select id="sortSelect" aria-label="Sort order">
-      <option value="newest">Latest Date & Time</option>
-      <option value="oldest">Oldest Date & Time</option>
+      <option value="newest">Latest Date &amp; Time</option>
+      <option value="oldest">Oldest Date &amp; Time</option>
       <option value="title">Title A–Z</option>
     </select>
 
@@ -288,8 +319,9 @@ select{
   <div id="notice" class="notice hidden"></div>
 
   <div id="bulkBar" class="bulkbar hidden">
-    <strong id="selectedCount">First 2 images</strong>
-    <span class="note">Actions apply to the first two images shown in this folder.</span>
+    <strong id="selectedCount">0 of 2 selected</strong>
+    <span class="note" id="selectedNote">Tap any 2 images to select them, then copy their titles together. Tap a selected image again to deselect it.</span>
+    <button class="btn small" id="clearSelectionBtn" disabled>Clear selection</button>
     <button class="btn small" id="copyTwoBtn" disabled>Copy 2 titles</button>
     <button class="btn small primary" id="swapTitlesBtn" disabled>⇄ Swap titles</button>
   </div>
@@ -312,7 +344,7 @@ select{
   </div>
 </main>
 
-<p style="color:#8993a3;font-size:11px;text-align:center;margin:15px 0">
+<p style="color:#a39d96;font-size:11px;text-align:center;margin:15px 0">
 Image Library · Images and completion status are stored in Supabase.
 </p>
 </div>
@@ -331,6 +363,56 @@ Image Library · Images and completion status are stored in Supabase.
       <button class="btn small" id="closeDetails">✕ Close</button>
     </div>
     <div id="detailsContent"></div>
+  </div>
+</div>
+
+<div class="overlay" id="swapOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Swap titles?</h3>
+      <button class="btn small" id="closeSwap">✕ Close</button>
+    </div>
+    <p style="color:var(--muted)">Swap the titles of the two selected images? This updates the titles in Supabase.</p>
+    <div class="detail-label">Title 1</div>
+    <div class="detail-text" id="swapTitle1"></div>
+    <div class="detail-label">Title 2</div>
+    <div class="detail-text" id="swapTitle2"></div>
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn" id="cancelSwap">Cancel</button>
+      <button class="btn primary" id="confirmSwap">Swap titles</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="deleteOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Delete this image?</h3>
+      <button class="btn small" id="closeDelete">✕ Close</button>
+    </div>
+    <p style="color:var(--muted)">Delete this image? This removes it from the library and from cloud storage. This cannot be undone.</p>
+    <div class="detail-label">Title</div>
+    <div class="detail-text" id="deleteTitle"></div>
+    <div id="deleteError" class="notice error hidden" style="margin:14px 0 0"></div>
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn" id="cancelDelete">Cancel</button>
+      <button class="btn danger" id="confirmDelete" style="flex:1;justify-content:center">Delete image</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="copyOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Copy manually</h3>
+      <button class="btn small" id="closeCopy">✕ Close</button>
+    </div>
+    <p style="color:var(--muted)">Your browser blocked automatic copying. The text below is already selected — press <strong>Ctrl+C</strong> to copy it (on a phone, long-press the text and choose <strong>Copy</strong>), then close this box.</p>
+    <textarea id="copyFallbackText" class="copy-textarea" readonly aria-label="Text to copy"></textarea>
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn" id="cancelCopy">Close</button>
+      <button class="btn primary" id="retryCopy" style="flex:1;justify-content:center">Copy</button>
+    </div>
   </div>
 </div>
 
@@ -358,6 +440,8 @@ let loading = false;
 let completionAvailable = false;
 let pendingCompletion = new Set();
 let doneIds = new Set();
+let selectedIds = []; // ordered ids of images the user tapped to select (max 2)
+let pendingDeleteRow = null;
 
 // ============================================
 // HELPERS
@@ -431,6 +515,16 @@ const getImage = r =>
   r.public_url || r.image_url || r.file_url || r.image || "";
 
 const getTitle = r => r.title || "";
+
+// Stored title format: "headline / long description" — split at the first slash.
+const splitTitle = r => {
+  const raw = getTitle(r);
+  const idx = raw.indexOf("/");
+  if (idx === -1) return {headline: raw.trim(), description: ""};
+  return {headline: raw.slice(0, idx).trim(), description: raw.slice(idx + 1).trim()};
+};
+const getHeadline = r => splitTitle(r).headline;
+const getDescription = r => splitTitle(r).description;
 
 const getDate = r =>
   r.created_at ? new Date(r.created_at) : null;
@@ -838,8 +932,11 @@ function render() {
   $("postsGrid").innerHTML = visible.map(r=>{
     const id = escapeHTML(r.id);
     const url = escapeHTML(getImage(r));
-    const title = getTitle(r);
+    const headline = getHeadline(r);
+    const description = getDescription(r);
     const d = getDate(r);
+    const isSelected = selectedIds.includes(String(r.id));
+    const selectPos = selectedIds.indexOf(String(r.id)) + 1;
 
     const date = validDate(d) ? d.toLocaleString() : "Date unavailable";
 
@@ -848,13 +945,17 @@ function render() {
       : "Generated post";
 
     return `
-      <article class="post">
+      <article class="post ${isSelected?"selected":""}">
         <div class="thumb">
           <img loading="lazy"
             src="${url}"
-            alt="${escapeHTML(title||"Generated image")}"
-            data-preview="${url}"
+            alt="${escapeHTML(headline||"Generated image")}"
+            data-select="${id}"
             onerror="this.parentElement.innerHTML='<div class=&quot;broken&quot;>Image could not be loaded<br>Check the storage URL or permissions.</div>'">
+          <button type="button" class="select-badge ${isSelected?"on":""}"
+            data-select="${id}" aria-pressed="${isSelected}"
+            aria-label="${isSelected?"Deselect image":"Select image"}">${isSelected?"✓ "+selectPos:"○"}</button>
+          <span class="select-hint">${isSelected?"Selected ✓ — tap to deselect":"Tap image to select"}</span>
         </div>
 
         <div class="post-body">
@@ -863,9 +964,11 @@ function render() {
             <span>${escapeHTML(date)}</span>
           </div>
 
-          <div class="post-title ${title?"":"missing"}">
-            ${escapeHTML(title||"No title captured")}
+          <div class="post-title ${headline?"":"missing"}">
+            ${escapeHTML(headline||"No title captured")}
           </div>
+
+          ${description?`<div class="post-desc"><span class="post-desc-label">Description</span>${escapeHTML(description)}</div>`:""}
 
           <div class="prompt">
             ${escapeHTML(r.prompt||"No prompt available")}
@@ -873,8 +976,11 @@ function render() {
 
           <div class="post-actions">
             <button class="btn" data-details="${id}">Details</button>
+            <button class="btn" data-preview-btn="${id}">Preview</button>
             <button class="btn" data-copy-title="${id}">Copy title</button>
+            ${description?`<button class="btn" data-copy-desc="${id}">Copy description</button>`:""}
             <button class="btn primary" data-download="${id}">↓ Image</button>
+            <button class="btn danger" data-delete="${id}">🗑 Delete</button>
           </div>
         </div>
       </article>
@@ -911,6 +1017,7 @@ async function refresh() {
     allRows = await fetchAllRows();
 
     currentCustomer = null;
+    selectedIds = [];
     page = 1;
 
     try {
@@ -969,27 +1076,48 @@ function findRow(id) {
 }
 
 // ============================================
-// FIRST TWO IMAGES
+// SELECTED IMAGES (tap to select, max 2)
 // ============================================
 
 function getActionPair() {
-  if (currentCustomer===null) return [];
+  // The two images the user actually selected, in the order they tapped them.
+  return selectedIds.map(id=>findRow(id)).filter(Boolean);
+}
 
-  return filteredRows()
-    .filter(r=>getCustomer(r)===currentCustomer)
-    .slice(0,2);
+function toggleSelection(id) {
+  id = String(id);
+  const at = selectedIds.indexOf(id);
+  if (at !== -1) {
+    selectedIds.splice(at,1);
+  } else if (selectedIds.length >= 2) {
+    toast("Only 2 images can be selected. Tap a selected image to deselect it first.");
+    return;
+  } else {
+    selectedIds.push(id);
+  }
+  render();
+}
+
+function clearSelection() {
+  selectedIds = [];
+  render();
 }
 
 function updateBulkBar() {
-  const pair = getActionPair();
+  const count = selectedIds.length;
 
   $("bulkBar").classList.toggle("hidden",!currentCustomer);
 
-  $("selectedCount").textContent =
-    pair.length===2 ? "First 2 images" : "Need 2 images";
+  $("selectedCount").textContent = `${count} of 2 selected`;
 
-  $("copyTwoBtn").disabled = pair.length!==2;
-  $("swapTitlesBtn").disabled = pair.length!==2;
+  $("selectedNote").textContent =
+    count===0 ? "Tap any 2 images to select them, then copy their titles together. Tap a selected image again to deselect it."
+    : count===1 ? "1 image selected — tap 1 more image to select it."
+    : "2 images selected — tap Copy 2 titles to copy both headlines together.";
+
+  $("copyTwoBtn").disabled = count!==2;
+  $("swapTitlesBtn").disabled = count!==2;
+  $("clearSelectionBtn").disabled = count===0;
 }
 
 // ============================================
@@ -1061,24 +1189,32 @@ async function updateSavedTitle(row,newTitle) {
 // SWAP FIRST TWO TITLES
 // ============================================
 
-async function swapSelectedTitles() {
+let pendingSwapPair = null;
+
+function swapSelectedTitles() {
   const pair = getActionPair();
 
   if (pair.length!==2) {
-    toast("This folder needs at least 2 images");
+    toast("Select 2 images first to swap their titles");
     return;
   }
+
+  pendingSwapPair = pair;
+  const [a,b] = pair;
+  $("swapTitle1").textContent = getHeadline(a) || "(empty title)";
+  $("swapTitle2").textContent = getHeadline(b) || "(empty title)";
+  $("swapOverlay").classList.add("open");
+}
+
+async function doSwapTitles() {
+  const pair = pendingSwapPair;
+  $("swapOverlay").classList.remove("open");
+  if (!pair || pair.length!==2) return;
+  pendingSwapPair = null;
 
   const [a,b] = pair;
   const titleA = getTitle(a);
   const titleB = getTitle(b);
-
-  if (!confirm(
-    `Swap the titles of the first two images shown in this folder?\n\n`+
-    `1. ${titleA||"(empty title)"}\n`+
-    `2. ${titleB||"(empty title)"}\n\n`+
-    `This updates the titles in Supabase.`
-  )) return;
 
   $("swapTitlesBtn").disabled = true;
   $("swapTitlesBtn").textContent = "Swapping...";
@@ -1099,7 +1235,7 @@ async function swapSelectedTitles() {
     b.title = titleA;
 
     render();
-    toast("First two titles swapped and saved");
+    toast("Selected titles swapped and saved");
 
   } catch(error) {
     toast(error.message+" Check Supabase UPDATE permissions.");
@@ -1110,6 +1246,113 @@ async function swapSelectedTitles() {
 }
 
 // ============================================
+// COPY (Clipboard API -> execCommand -> manual popup)
+// Works on the live/hosted site even when the browser
+// blocks programmatic clipboard access.
+// ============================================
+
+// Legacy copy: temporary off-screen textarea, selected and
+// copied with document.execCommand inside the same click.
+// Returns true only when the browser reports success.
+function legacyCopy(value) {
+  let area = null;
+  const previouslyFocused = document.activeElement;
+
+  try {
+    area = document.createElement("textarea");
+    area.value = value;
+    area.setAttribute("readonly","");
+    // Off-screen but still rendered/selectable (not display:none).
+    area.style.position = "fixed";
+    area.style.top = "0";
+    area.style.left = "0";
+    area.style.width = "2em";
+    area.style.height = "2em";
+    area.style.padding = "0";
+    area.style.border = "none";
+    area.style.outline = "none";
+    area.style.boxShadow = "none";
+    area.style.background = "transparent";
+    area.style.opacity = "0";
+    area.style.fontSize = "16px"; // stops iOS zooming on focus
+
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    area.setSelectionRange(0,value.length);
+
+    return document.execCommand("copy") === true;
+  } catch {
+    return false;
+  } finally {
+    if (area) area.remove();
+    if (previouslyFocused && previouslyFocused.focus) {
+      try { previouslyFocused.focus({preventScroll:true}); } catch {}
+    }
+  }
+}
+
+// Final fallback: show the text in a popup, already selected,
+// so the user can copy it manually (Ctrl+C / long-press Copy).
+function showManualCopy(value) {
+  const area = $("copyFallbackText");
+  area.value = value;
+  $("copyOverlay").classList.add("open");
+
+  requestAnimationFrame(()=>{
+    area.focus();
+    area.select();
+    area.setSelectionRange(0,area.value.length);
+  });
+}
+
+function closeManualCopy() {
+  $("copyOverlay").classList.remove("open");
+}
+
+// Copy text with every fallback. Always gives feedback:
+// a "Copied" confirmation, or the manual-copy popup.
+async function copyToClipboard(value,successMessage) {
+  const text = String(value ?? "");
+
+  if (!text) {
+    toast("Nothing to copy");
+    return false;
+  }
+
+  // 1) Modern Clipboard API (secure contexts only).
+  if (window.isSecureContext &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText==="function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(successMessage || "Copied");
+      return true;
+    } catch {
+      // Blocked (permissions policy / focus) — try the legacy method.
+    }
+  }
+
+  // 2) Legacy execCommand copy.
+  if (legacyCopy(text)) {
+    toast(successMessage || "Copied");
+    return true;
+  }
+
+  // 3) Manual copy popup — never fail silently.
+  showManualCopy(text);
+  return false;
+}
+
+async function copyText(value,label) {
+  if (!String(value ?? "")) {
+    toast("No "+label.toLowerCase()+" to copy for this image");
+    return;
+  }
+  await copyToClipboard(value,label+" copied");
+}
+
+// ============================================
 // COPY TWO TITLES
 // ============================================
 
@@ -1117,47 +1360,15 @@ async function copyTwoTitles() {
   const pair = getActionPair();
 
   if (pair.length!==2) {
-    toast("This folder needs at least 2 images");
+    toast("Select 2 images first, then tap Copy 2 titles");
     return;
   }
 
   const text = pair.map((r,i)=>
-    `${i+1}. ${getTitle(r)||"(No title)"}`
+    `${i+1}. ${getHeadline(r)||"(No title)"}`
   ).join("\n");
 
-  try {
-    await navigator.clipboard.writeText(text);
-    toast("First two titles copied");
-  } catch {
-    copyTextFallback(text);
-  }
-}
-
-function copyTextFallback(value) {
-  const area = document.createElement("textarea");
-  area.value = value;
-  area.style.position = "fixed";
-  area.style.opacity = "0";
-  document.body.appendChild(area);
-  area.select();
-
-  try {
-    document.execCommand("copy");
-    toast("First two titles copied");
-  } catch {
-    toast("Clipboard permission unavailable");
-  }
-
-  area.remove();
-}
-
-async function copyText(value,label) {
-  try {
-    await navigator.clipboard.writeText(value||"");
-    toast(label+" copied");
-  } catch {
-    toast("Clipboard permission unavailable. Select and copy from Details.");
-  }
+  await copyToClipboard(text,"Selected titles copied");
 }
 
 // ============================================
@@ -1178,7 +1389,7 @@ async function downloadImage(r) {
     const objectURL = URL.createObjectURL(blob);
 
     a.href = objectURL;
-    a.download = safeFile(getTitle(r)||`image-${r.id}`)+".png";
+    a.download = safeFile(getHeadline(r)||`image-${r.id}`)+".png";
 
     document.body.appendChild(a);
     a.click();
@@ -1229,12 +1440,12 @@ async function downloadZip(customer) {
       const blob = await response.blob();
 
       const filename =
-        `${String(done).padStart(3,"0")}-${safeFile(getTitle(r)||"image")}.png`;
+        `${String(done).padStart(3,"0")}-${safeFile(getHeadline(r)||"image")}.png`;
 
       zip.file(filename,blob);
 
       titles +=
-        `${filename}\t${String(getTitle(r)).replace(/\t/g," ")}\t${r.created_at||""}\n`;
+        `${filename}\t${String(getHeadline(r)).replace(/\t/g," ")}\t${r.created_at||""}\n`;
     }
 
     zip.file("titles-and-dates.tsv",titles);
@@ -1260,12 +1471,104 @@ async function downloadZip(customer) {
 }
 
 // ============================================
+// DELETE IMAGE (storage file + database row)
+// ============================================
+
+const STORAGE_BUCKET = "generated-posts";
+
+function storagePathFor(r) {
+  if (r.storage_path) return String(r.storage_path).replace(/^\/+/, "");
+  // Fall back to deriving the path from a public storage URL.
+  const url = getImage(r);
+  const marker = "/storage/v1/object/public/" + STORAGE_BUCKET + "/";
+  const at = url.indexOf(marker);
+  if (at !== -1) {
+    try { return decodeURIComponent(url.slice(at + marker.length).split("?")[0]); }
+    catch { return url.slice(at + marker.length).split("?")[0]; }
+  }
+  return "";
+}
+
+function askDelete(r) {
+  pendingDeleteRow = r;
+  $("deleteTitle").textContent = getHeadline(r) || "(No title)";
+  $("deleteError").classList.add("hidden");
+  $("deleteError").textContent = "";
+  $("confirmDelete").disabled = false;
+  $("confirmDelete").textContent = "Delete image";
+  $("deleteOverlay").classList.add("open");
+}
+
+function closeDelete() {
+  pendingDeleteRow = null;
+  $("deleteOverlay").classList.remove("open");
+}
+
+async function doDelete() {
+  const r = pendingDeleteRow;
+  if (!r) return;
+
+  const btn = $("confirmDelete");
+  btn.disabled = true;
+  btn.textContent = "Deleting...";
+  $("deleteError").classList.add("hidden");
+
+  try {
+    // 1) Delete the file from Supabase Storage.
+    const path = storagePathFor(r);
+    if (path) {
+      const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+      const storageResponse = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${encodedPath}`,
+        {method:"DELETE", headers:headers()}
+      );
+      if (!storageResponse.ok && storageResponse.status !== 404) {
+        throw new Error(
+          `Could not delete the image file from cloud storage (${storageResponse.status}): ` +
+          (await storageResponse.text()).slice(0,300)
+        );
+      }
+    }
+
+    // 2) Delete the row from generated_posts.
+    const rowResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/${TABLE}?id=eq.${encodeURIComponent(r.id)}`,
+      {method:"DELETE", headers:{...headers(), Prefer:"return=minimal"}}
+    );
+    if (!rowResponse.ok) {
+      throw new Error(
+        `Could not delete the library record (${rowResponse.status}): ` +
+        (await rowResponse.text()).slice(0,300) +
+        " Check the DELETE policy on generated_posts."
+      );
+    }
+
+    // 3) Remove from the page and refresh counts.
+    allRows = allRows.filter(x=>String(x.id)!==String(r.id));
+    selectedIds = selectedIds.filter(id=>id!==String(r.id));
+    closeDelete();
+    updateStats();
+    render();
+    toast("Image deleted from the library and cloud storage");
+
+  } catch(error) {
+    // Keep the image on the page and show a clear error inside the dialog.
+    const box = $("deleteError");
+    box.textContent = "Delete failed — the image was kept. " + error.message;
+    box.classList.remove("hidden");
+    btn.disabled = false;
+    btn.textContent = "Try delete again";
+  }
+}
+
+// ============================================
 // POST DETAILS
 // ============================================
 
 function showDetails(r) {
   const fields = [
-    ["Title",getTitle(r)],
+    ["Title",getHeadline(r)],
+    ["Description",getDescription(r)],
     ["Business",getBusiness(r)],
     ["Business ID",getCustomer(r)],
     ["Internal Database ID",r.business_id],
@@ -1365,6 +1668,7 @@ $("dateSelect").addEventListener("change",()=>{
 
 $("homeBtn").addEventListener("click",()=>{
   currentCustomer=null;
+  selectedIds=[];
   page=1;
   $("searchInput").value="";
   render();
@@ -1375,7 +1679,49 @@ $("downloadFolderBtn").addEventListener("click",()=>{
 });
 
 $("copyTwoBtn").addEventListener("click",copyTwoTitles);
+$("closeCopy").addEventListener("click",closeManualCopy);
+$("cancelCopy").addEventListener("click",closeManualCopy);
+$("copyOverlay").addEventListener("click",e=>{ if(e.target===$("copyOverlay")) closeManualCopy(); });
+$("retryCopy").addEventListener("click",async ()=>{
+  const area = $("copyFallbackText");
+  const text = area.value;
+
+  // Fresh click = fresh user gesture: re-select and retry both methods.
+  area.focus();
+  area.select();
+  area.setSelectionRange(0,text.length);
+
+  let ok = false;
+  try { ok = document.execCommand("copy") === true; } catch {}
+
+  if (!ok && window.isSecureContext &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.writeText==="function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {}
+  }
+
+  if (ok) {
+    closeManualCopy();
+    toast("Copied");
+  } else {
+    area.focus();
+    area.select();
+    toast("Still blocked — the text is selected, press Ctrl+C to copy it");
+  }
+});
+$("clearSelectionBtn").addEventListener("click",clearSelection);
+$("confirmDelete").addEventListener("click",doDelete);
+$("cancelDelete").addEventListener("click",closeDelete);
+$("closeDelete").addEventListener("click",closeDelete);
+$("deleteOverlay").addEventListener("click",e=>{ if(e.target===$("deleteOverlay")) closeDelete(); });
 $("swapTitlesBtn").addEventListener("click",swapSelectedTitles);
+$("confirmSwap").addEventListener("click",doSwapTitles);
+$("cancelSwap").addEventListener("click",()=>{ pendingSwapPair=null; $("swapOverlay").classList.remove("open"); });
+$("closeSwap").addEventListener("click",()=>{ pendingSwapPair=null; $("swapOverlay").classList.remove("open"); });
+$("swapOverlay").addEventListener("click",e=>{ if(e.target===$("swapOverlay")){ pendingSwapPair=null; $("swapOverlay").classList.remove("open"); } });
 
 $("prevPage").addEventListener("click",()=>{
   page=Math.max(1,page-1);
@@ -1404,6 +1750,7 @@ $("folderGrid").addEventListener("click",e=>{
 
   if (card) {
     currentCustomer = card.dataset.customer;
+    selectedIds = [];
     page=1;
     $("searchInput").value="";
     $("dateSelect").value="all";
@@ -1418,6 +1765,14 @@ $("folderGrid").addEventListener("click",e=>{
 // ============================================
 
 $("postsGrid").addEventListener("click",e=>{
+  const del = e.target.closest("[data-delete]");
+
+  if (del) {
+    const r = findRow(del.dataset.delete);
+    if (r) askDelete(r);
+    return;
+  }
+
   const detail = e.target.closest("[data-details]");
 
   if (detail) {
@@ -1430,7 +1785,15 @@ $("postsGrid").addEventListener("click",e=>{
 
   if (copy) {
     const r = findRow(copy.dataset.copyTitle);
-    if (r) copyText(getTitle(r),"Title");
+    if (r) copyText(getHeadline(r),"Title");
+    return;
+  }
+
+  const copyDesc = e.target.closest("[data-copy-desc]");
+
+  if (copyDesc) {
+    const r = findRow(copyDesc.dataset.copyDesc);
+    if (r) copyText(getDescription(r),"Description");
     return;
   }
 
@@ -1442,11 +1805,21 @@ $("postsGrid").addEventListener("click",e=>{
     return;
   }
 
-  const image = e.target.closest("[data-preview]");
+  const previewBtn = e.target.closest("[data-preview-btn]");
 
-  if (image) {
-    $("lightboxImg").src = image.dataset.preview;
-    $("lightbox").classList.add("open");
+  if (previewBtn) {
+    const r = findRow(previewBtn.dataset.previewBtn);
+    if (r) {
+      $("lightboxImg").src = getImage(r);
+      $("lightbox").classList.add("open");
+    }
+    return;
+  }
+
+  const select = e.target.closest("[data-select]");
+
+  if (select) {
+    toggleSelection(select.dataset.select);
   }
 });
 
@@ -1486,6 +1859,10 @@ document.addEventListener("keydown",e=>{
   if (e.key==="Escape") {
     $("lightbox").classList.remove("open");
     $("detailsOverlay").classList.remove("open");
+    $("swapOverlay").classList.remove("open");
+    closeManualCopy();
+    pendingSwapPair = null;
+    closeDelete();
   }
 });
 
