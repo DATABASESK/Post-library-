@@ -309,6 +309,7 @@ select{
     <select id="dateSelect" aria-label="Date filter">
       <option value="all">All dates</option>
       <option value="today">Today</option>
+      <option value="yesterday">Yesterday</option>
       <option value="7">Last 7 days</option>
       <option value="30">Last 30 days</option>
     </select>
@@ -436,16 +437,13 @@ const $ = id => document.getElementById(id);
 let allRows = [];
 let currentCustomer = null;
 let page = 1;
-// Scroll/filter state of the folder list, saved when a folder is opened
-// so going back returns the list exactly where the user left it.
-let savedListState = null;
-let folderStatePushed = false;
 let loading = false;
 let completionAvailable = false;
 let pendingCompletion = new Set();
 let doneIds = new Set();
 let selectedIds = []; // ordered ids of images the user tapped to select (max 2)
 let pendingDeleteRow = null;
+let listState = null; // customer-list state saved when a folder is opened
 
 // ============================================
 // HELPERS
@@ -741,6 +739,12 @@ function dateMatches(r) {
   start.setHours(0,0,0,0);
 
   if (mode==="today") return d>=start;
+
+  if (mode==="yesterday") {
+    const yesterdayStart = new Date(start);
+    yesterdayStart.setDate(yesterdayStart.getDate()-1);
+    return d>=yesterdayStart && d<start;
+  }
 
   start.setDate(start.getDate()-Number(mode)+1);
   return d>=start;
@@ -1649,76 +1653,64 @@ function exportCSV() {
 }
 
 // ============================================
-// FOLDER NAVIGATION (scroll + filter restore)
+// LIST STATE — remember where the user was in the
+// customer list (scroll position + search + sort +
+// date filter) so coming back from a folder returns
+// to exactly the same place and filters.
 // ============================================
 
-// Remember where the user was in the folder list before opening a folder.
 function saveListState() {
-  savedListState = {
-    scrollY: window.scrollY,
+  listState = {
+    scrollY: window.scrollY || window.pageYOffset || 0,
     search: $("searchInput").value,
     sort: $("sortSelect").value,
-    date: $("dateSelect").value,
+    date: $("dateSelect").value
   };
 }
 
-// Return to the folder list, restoring the saved search/sort/date filters
-// and scrolling back to the folder that was just visited.
+function showFolder(customer) {
+  currentCustomer = customer;
+  selectedIds = [];
+  page = 1;
+  // Folder-local search starts empty, as before. The date
+  // filter and sort are deliberately left untouched so a
+  // Today/Yesterday choice stays in force inside the folder.
+  $("searchInput").value = "";
+  render();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openFolder(customer) {
+  saveListState();
+  showFolder(customer);
+
+  try {
+    history.pushState({view:"folder",customer:String(customer)},"");
+  } catch {}
+}
+
 function goHome() {
   currentCustomer = null;
   selectedIds = [];
   page = 1;
-  folderStatePushed = false;
 
-  let restoreY = null;
-  if (savedListState) {
-    $("searchInput").value = savedListState.search;
-    $("sortSelect").value = savedListState.sort;
-    $("dateSelect").value = savedListState.date;
-    restoreY = savedListState.scrollY;
-    savedListState = null;
-  } else {
-    $("searchInput").value = "";
+  let restoreScroll = 0;
+
+  if (listState) {
+    $("searchInput").value = listState.search;
+    $("sortSelect").value = listState.sort;
+    $("dateSelect").value = listState.date;
+    restoreScroll = listState.scrollY || 0;
   }
 
   render();
 
-  if (restoreY !== null) {
-    // Wait until the re-rendered folder grid is in the DOM before scrolling.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() =>
-        window.scrollTo({ top: restoreY, behavior: "auto" })
-      )
-    );
-  }
+  // Restore the exact scroll position after the list renders.
+  window.scrollTo(0,restoreScroll);
+  requestAnimationFrame(()=>{
+    window.scrollTo(0,restoreScroll);
+  });
 }
-
-// Open a customer folder. When push is true (a real click), a history entry
-// is added so the browser Back button returns to the folder list.
-function openFolder(customer, push) {
-  if (currentCustomer === null) saveListState();
-  currentCustomer = customer;
-  selectedIds = [];
-  page = 1;
-  $("searchInput").value = "";
-  $("dateSelect").value = "all";
-  render();
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  if (push) {
-    try {
-      history.pushState({ view: "folder", customer }, "");
-      folderStatePushed = true;
-    } catch {}
-  }
-}
-
-// Browser Back button: leaving a folder returns to the folder list with
-// the saved scroll position and filters (same as the Home button).
-window.addEventListener("popstate", () => {
-  if (currentCustomer !== null) goHome();
-});
 
 // ============================================
 // EVENT LISTENERS
@@ -1743,11 +1735,13 @@ $("dateSelect").addEventListener("change",()=>{
 });
 
 $("homeBtn").addEventListener("click",()=>{
-  // If opening the folder pushed a history entry, go back through it so
-  // the browser Back button stays in sync; the popstate handler runs goHome().
-  // Otherwise (no history entry) go home directly.
-  if (folderStatePushed) history.back();
-  else goHome();
+  // If this folder was opened as a history entry, step back so the
+  // browser Back button and the Home button stay in sync.
+  if (history.state && history.state.view==="folder") {
+    history.back();
+  } else {
+    goHome();
+  }
 });
 
 $("downloadFolderBtn").addEventListener("click",()=>{
@@ -1825,7 +1819,7 @@ $("folderGrid").addEventListener("click",e=>{
   const card = e.target.closest("[data-customer]");
 
   if (card) {
-    openFolder(card.dataset.customer, true);
+    openFolder(card.dataset.customer);
   }
 });
 
@@ -1936,8 +1930,29 @@ document.addEventListener("keydown",e=>{
 });
 
 // ============================================
+// BROWSER BACK / FORWARD
+// Back from a folder returns to the list with its
+// scroll position and filters restored (via goHome);
+// Forward re-opens the folder.
+// ============================================
+
+window.addEventListener("popstate",e=>{
+  const state = e.state;
+
+  if (state && state.view==="folder" && state.customer) {
+    showFolder(state.customer);
+  } else {
+    goHome();
+  }
+});
+
+// ============================================
 // INITIAL LOAD
 // ============================================
+
+try {
+  history.replaceState({view:"list"},"");
+} catch {}
 
 refresh();
 
