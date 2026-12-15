@@ -116,6 +116,8 @@ select{
 }
 .folder-date{font-size:11px;color:var(--muted)}
 .folder-action{margin-top:13px;width:100%;justify-content:center}
+.folder-profile{margin-top:13px;width:100%;justify-content:center;box-sizing:border-box}
+a.btn{text-decoration:none}
 .posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
 .post{
   border:1px solid var(--line);border-radius:13px;overflow:hidden;
@@ -315,6 +317,7 @@ select{
     </select>
 
     <button class="btn hidden" id="downloadFolderBtn">⇩ Download folder ZIP</button>
+    <a class="btn hidden" id="profileBtn" href="#" target="_blank" rel="noopener">↗ View Sulekha profile</a>
   </div>
 
   <div id="notice" class="notice hidden"></div>
@@ -479,6 +482,12 @@ function extractSulekhaId(value) {
   const match = String(value).match(/\b\d{7,10}\b/);
   return match ? match[0] : null;
 }
+
+// Sulekha profile URL for a numeric business ID.
+const profileUrl = id =>
+  /^\d{7,10}$/.test(String(id || ""))
+    ? `https://www.sulekha.com/b/${id}`
+    : null;
 
 const getCustomer = r => {
   // Give business_label first priority because it contains
@@ -816,6 +825,10 @@ function render() {
 
   $("homeBtn").classList.toggle("hidden",!inFolder);
   $("downloadFolderBtn").classList.toggle("hidden",!inFolder);
+
+  const pUrl = inFolder ? profileUrl(currentCustomer) : null;
+  $("profileBtn").classList.toggle("hidden",!pUrl);
+  if (pUrl) $("profileBtn").href = pUrl;
   $("folderGrid").classList.toggle("hidden",inFolder);
   $("postsGrid").classList.toggle("hidden",!inFolder);
   $("pagination").classList.add("hidden");
@@ -880,6 +893,14 @@ function render() {
             </span>
             ${progress}
           </div>
+
+          ${profileUrl(key) ? `
+          <a class="btn folder-profile"
+            href="${profileUrl(key)}"
+            target="_blank" rel="noopener"
+            data-profile-link>
+            ↗ View Sulekha profile
+          </a>` : ""}
 
           <button type="button"
             class="btn folder-action ${isFolderDone?"complete":"primary"}"
@@ -1815,6 +1836,8 @@ $("folderGrid").addEventListener("click",e=>{
     toggleFolderDone(completionButton.dataset.folderDone);
     return;
   }
+
+  if (e.target.closest("[data-profile-link]")) return;
 
   const card = e.target.closest("[data-customer]");
 
