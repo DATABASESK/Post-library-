@@ -318,6 +318,7 @@ a.btn{text-decoration:none}
 
     <button class="btn hidden" id="downloadFolderBtn">⇩ Download folder ZIP</button>
     <a class="btn hidden" id="profileBtn" href="#" target="_blank" rel="noopener">↗ View Sulekha profile</a>
+    <button class="btn hidden" id="dashboardBtn" type="button">↗ Open customer dashboard</button>
   </div>
 
   <div id="notice" class="notice hidden"></div>
@@ -829,6 +830,7 @@ function render() {
   const pUrl = inFolder ? profileUrl(currentCustomer) : null;
   $("profileBtn").classList.toggle("hidden",!pUrl);
   if (pUrl) $("profileBtn").href = pUrl;
+  $("dashboardBtn").classList.toggle("hidden",!inFolder);
   $("folderGrid").classList.toggle("hidden",inFolder);
   $("postsGrid").classList.toggle("hidden",!inFolder);
   $("pagination").classList.add("hidden");
@@ -1763,6 +1765,23 @@ $("homeBtn").addEventListener("click",()=>{
   } else {
     goHome();
   }
+});
+
+// Open opcenter customer dashboard. Library folders are keyed by Business ID,
+// dashboard URL needs Customer ID, so remember mapping per business.
+const KNOWN_CUSTOMER_IDS = {"4485495":"296174","10399787":"1145070","10745662":"1622184","10778707":"1626209","11741170":"1680942","12575052":"1690559","12623865":"1690425","12647371":"1690558","12155400":"1686386","12606863":"1690231","11803625":"1682800","12583420":"1689981","12638942":"1690447","12597836":"1690136"};
+$("dashboardBtn").addEventListener("click",()=>{
+  if(!currentCustomer) return;
+  const saved = JSON.parse(localStorage.getItem("customerIdByBusiness")||"{}");
+  let cid = saved[currentCustomer] || KNOWN_CUSTOMER_IDS[currentCustomer];
+  if(!cid){
+    cid = prompt("Enter Customer ID for business "+currentCustomer+" (saved for next time):","");
+    if(!cid) return;
+    cid = cid.trim();
+    saved[currentCustomer]=cid;
+    localStorage.setItem("customerIdByBusiness",JSON.stringify(saved));
+  }
+  window.open("https://opcenter.sulekha.com/csops/customer/"+encodeURIComponent(cid)+"/customer-dashboard","_blank","noopener");
 });
 
 $("downloadFolderBtn").addEventListener("click",()=>{
